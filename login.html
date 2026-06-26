@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>تسجيل الدخول — StudyBuddy</title>
+<link rel="stylesheet" href="css/style.css">
+<style>
+  .auth-wrap {
+    min-height: calc(100dvh - 72px);
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+  .auth-side {
+    background: var(--bg-subtle);
+    padding: 60px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    position: relative;
+    overflow: hidden;
+  }
+  .auth-side::before {
+    content: '';
+    position: absolute;
+    width: 380px; height: 380px;
+    border-radius: 50%;
+    background: var(--accent-soft);
+    top: -120px; left: -120px;
+  }
+  .auth-side-content { position: relative; max-width: 420px; }
+  .auth-quote { font-size: 1.5rem; font-weight: 700; line-height: 1.4; margin-bottom: 18px; letter-spacing: -0.01em; }
+  .auth-side .preview-card { margin-top: 28px; }
+
+  .auth-form-col {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 40px 24px;
+  }
+  .auth-box { width: 100%; max-width: 380px; }
+  .auth-box .brand { margin-bottom: 30px; }
+  .auth-box h1 { font-size: 1.8rem; margin-bottom: 8px; }
+  .auth-box > p { margin-bottom: 30px; }
+  .auth-switch { text-align: center; margin-top: 22px; font-size: 0.9rem; color: var(--text-secondary); }
+  .auth-switch a { color: var(--accent-text); font-weight: 600; }
+  .auth-divider { display: flex; align-items: center; gap: 12px; margin: 22px 0; color: var(--text-tertiary); font-size: 0.82rem; }
+  .auth-divider::before, .auth-divider::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+  .checkbox-row { display: flex; align-items: center; gap: 9px; margin: 4px 0 20px; font-size: 0.86rem; color: var(--text-secondary); }
+  .checkbox-row input { width: 16px; height: 16px; }
+
+  .auth-side { order: 2; }
+  .auth-form-col { order: 1; }
+
+  @media (max-width: 860px) {
+    .auth-wrap { grid-template-columns: 1fr; }
+    .auth-side { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<nav class="navbar">
+  <div class="container navbar-inner">
+    <a href="index.html" class="brand">
+      <span class="brand-mark">S</span>
+      StudyBuddy
+    </a>
+    <div class="nav-right">
+      <button class="theme-toggle" aria-label="تبديل المظهر"></button>
+      <a href="index.html" class="btn btn-ghost">العودة للرئيسية</a>
+    </div>
+  </div>
+</nav>
+
+<div class="auth-wrap">
+  <div class="auth-side">
+    <div class="auth-side-content">
+      <div class="badge badge-accent" style="margin-bottom:18px;">منصة طلابية</div>
+      <div class="auth-quote">"أول مرة بحس إني مش بذاكر لحالي قبل الامتحان."</div>
+      <p>انضم لآلاف الطلاب اللي بيستخدموا StudyBuddy عشان يلاقوا رفيق مذاكرة بنفس اللحظة.</p>
+      <div class="preview-card">
+        <div class="preview-card-head">
+          <h4>نشاط الآن</h4>
+          <span class="badge badge-success"><span class="dot dot-success"></span> مباشر</span>
+        </div>
+        <div id="sidePeerList"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="auth-form-col">
+    <div class="auth-box">
+      <a href="index.html" class="brand">
+        <span class="brand-mark">S</span> StudyBuddy
+      </a>
+      <h1>أهلاً فيك من جديد</h1>
+      <p>سجّل دخولك وكمل من وين وقفت بمذاكرتك.</p>
+
+      <form id="loginForm" novalidate>
+        <div class="field" id="emailField">
+          <label for="email">البريد الجامعي</label>
+          <input type="email" id="email" placeholder="name@aau.edu.jo" autocomplete="email">
+          <span class="error-text">رجاءً أدخل بريد إلكتروني صحيح</span>
+        </div>
+        <div class="field" id="passField">
+          <label for="password">كلمة المرور</label>
+          <input type="password" id="password" placeholder="••••••••" autocomplete="current-password">
+          <span class="error-text">كلمة المرور يجب أن تكون 6 أحرف على الأقل</span>
+        </div>
+        <div class="checkbox-row">
+          <input type="checkbox" id="remember">
+          <label for="remember">تذكرني على هذا الجهاز</label>
+        </div>
+        <button type="submit" class="btn btn-primary btn-block">تسجيل الدخول</button>
+      </form>
+
+      <div class="auth-divider">أو</div>
+      <button class="btn btn-secondary btn-block" onclick="showToast('هذا عرض تجريبي للمسابقة')">المتابعة كزائر (Demo)</button>
+
+      <div class="auth-switch">
+        ما عندك حساب؟ <a href="signup.html">سجّل الآن</a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="js/core.js"></script>
+<script>
+  document.getElementById('sidePeerList').innerHTML = SB.peers.slice(0, 3).map(p => {
+    const subj = subjectById(p.subject);
+    return `<div class="preview-row">
+      ${initialsAvatar(p.initials, p.color, 34)}
+      <div><div class="pname">${p.name}</div><div class="pnote">${subj.icon} ${subj.name}</div></div>
+    </div>`;
+  }).join('');
+
+  const form = document.getElementById('loginForm');
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    let valid = true;
+
+    const emailField = document.getElementById('emailField');
+    const email = document.getElementById('email').value.trim();
+    const emailOk = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+    emailField.classList.toggle('has-error', !emailOk);
+    if (!emailOk) valid = false;
+
+    const passField = document.getElementById('passField');
+    const pass = document.getElementById('password').value;
+    const passOk = pass.length >= 6;
+    passField.classList.toggle('has-error', !passOk);
+    if (!passOk) valid = false;
+
+    if (!valid) return;
+
+    const btn = form.querySelector('button[type="submit"]');
+    btn.textContent = 'جاري التحقق...';
+    btn.disabled = true;
+    setTimeout(() => {
+      window.location.href = 'dashboard.html';
+    }, 700);
+  });
+</script>
+</body>
+</html>

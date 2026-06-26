@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>المنصة — StudyBuddy</title>
+<link rel="stylesheet" href="css/style.css">
+<style>
+  .dash-header {
+    padding: 36px 0 28px;
+    border-bottom: 1px solid var(--border);
+  }
+  .dash-header-row { display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 16px; }
+  .dash-greeting p { margin-top: 6px; }
+
+  .dash-layout {
+    display: grid;
+    grid-template-columns: 1fr 320px;
+    gap: 32px;
+    padding: 32px 0 80px;
+    align-items: start;
+  }
+
+  /* Filter chips */
+  .filter-row { display: flex; gap: 10px; margin-bottom: 24px; flex-wrap: wrap; }
+  .filter-chip {
+    padding: 9px 16px;
+    border-radius: var(--radius-full);
+    border: 1px solid var(--border);
+    background: var(--bg-elevated);
+    font-size: 0.84rem;
+    font-weight: 600;
+    color: var(--text-secondary);
+    transition: all 0.2s ease;
+  }
+  .filter-chip.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .filter-chip:hover:not(.active) { border-color: var(--border-strong); color: var(--text-primary); }
+
+  .section-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px; }
+  .section-head h3 { font-size: 1.1rem; }
+  .section-head .count { font-size: 0.82rem; color: var(--text-tertiary); }
+
+  /* Peer cards grid */
+  .peer-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; margin-bottom: 44px; }
+  .peer-card { padding: 18px; display: flex; flex-direction: column; gap: 12px; }
+  .peer-card-top { display: flex; align-items: center; gap: 12px; }
+  .peer-card-name { font-weight: 700; font-size: 0.95rem; }
+  .peer-card-major { font-size: 0.78rem; color: var(--text-tertiary); }
+  .peer-card-note {
+    font-size: 0.84rem; color: var(--text-secondary);
+    background: var(--bg-subtle); padding: 9px 12px; border-radius: var(--radius-sm);
+  }
+  .peer-card-foot { display: flex; justify-content: space-between; align-items: center; }
+
+  /* Rooms list */
+  .room-row {
+    padding: 18px 20px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 12px;
+  }
+  .room-icon {
+    width: 46px; height: 46px; border-radius: var(--radius-sm);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.3rem; flex-shrink: 0;
+  }
+  .room-info { flex: 1; min-width: 0; }
+  .room-info h4 { font-size: 0.95rem; margin-bottom: 4px; }
+  .room-meta { font-size: 0.8rem; color: var(--text-tertiary); display: flex; gap: 10px; align-items: center; }
+  .room-capacity { display: flex; align-items: center; gap: 6px; }
+  .capacity-bar { width: 50px; height: 5px; border-radius: 3px; background: var(--bg-subtle); overflow: hidden; }
+  .capacity-fill { height: 100%; background: var(--accent); border-radius: 3px; }
+
+  /* Sidebar */
+  .side-card { padding: 22px; margin-bottom: 20px; }
+  .side-card h4 { font-size: 0.95rem; margin-bottom: 14px; }
+  .me-row { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; }
+  .me-info .name { font-weight: 700; font-size: 0.95rem; }
+  .me-info .sub { font-size: 0.78rem; color: var(--text-tertiary); }
+  .progress-item { margin-bottom: 14px; }
+  .progress-item-top { display: flex; justify-content: space-between; font-size: 0.82rem; margin-bottom: 6px; }
+  .progress-track { height: 6px; background: var(--bg-subtle); border-radius: 4px; overflow: hidden; }
+  .progress-fill { height: 100%; background: var(--accent); border-radius: 4px; transition: width 0.6s cubic-bezier(0.16,1,0.3,1); }
+
+  .quick-task { display: flex; align-items: center; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--border); font-size: 0.86rem; }
+  .quick-task:last-child { border-bottom: none; }
+  .quick-task .mini-check { width: 17px; height: 17px; border-radius: 5px; border: 1.5px solid var(--border-strong); flex-shrink: 0; cursor: pointer; display:flex; align-items:center; justify-content:center; }
+  .quick-task .mini-check.done { background: var(--success); border-color: var(--success); }
+  .quick-task .mini-check svg { width: 11px; height: 11px; color: #fff; opacity: 0; }
+  .quick-task .mini-check.done svg { opacity: 1; }
+  .quick-task span.txt { transition: color 0.2s ease; }
+  .quick-task.completed span.txt { color: var(--text-tertiary); text-decoration: line-through; }
+
+  /* Modal */
+  .modal-overlay {
+    position: fixed; inset: 0; background: rgba(20,18,16,0.5);
+    display: none; align-items: center; justify-content: center; z-index: 100; padding: 20px;
+    backdrop-filter: blur(2px);
+  }
+  .modal-overlay.show { display: flex; }
+  .modal-box {
+    background: var(--bg-elevated); border-radius: var(--radius-lg); padding: 28px;
+    width: 100%; max-width: 440px; box-shadow: var(--shadow-lg);
+    border: 1px solid var(--border);
+  }
+  .modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px; }
+  .modal-close { width: 32px; height: 32px; border-radius: 50%; display: flex; align-items: center; justify-content: center; }
+  .modal-close:hover { background: var(--bg-subtle); }
+
+  @media (max-width: 980px) {
+    .dash-layout { grid-template-columns: 1fr; }
+    .peer-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<nav class="navbar">
+  <div class="container navbar-inner">
+    <a href="index.html" class="brand">
+      <span class="brand-mark">S</span>
+      StudyBuddy
+    </a>
+    <div class="nav-links">
+      <a href="index.html">الرئيسية</a>
+      <a href="dashboard.html" class="active">المنصة</a>
+      <a href="room.html">غرفة المذاكرة</a>
+      <a href="profile.html">الملف الشخصي</a>
+    </div>
+    <div class="nav-right">
+      <button class="theme-toggle" aria-label="تبديل المظهر"></button>
+      <a href="profile.html" id="navAvatar"></a>
+      <button class="menu-toggle" aria-label="القائمة"></button>
+    </div>
+  </div>
+</nav>
+
+<section class="dash-header">
+  <div class="container dash-header-row">
+    <div class="dash-greeting">
+      <h2>أهلاً سامر 👋</h2>
+      <p>في 8 طلاب متصلين هلأ، و3 غرف مذاكرة نشطة بالضبط.</p>
+    </div>
+    <button class="btn btn-primary" id="openCreateRoom">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+      أنشئ غرفة مذاكرة
+    </button>
+  </div>
+</section>
+
+<div class="container dash-layout">
+  <main>
+    <div class="filter-row" id="filterRow"></div>
+
+    <div class="section-head">
+      <h3>فاضيين للمذاكرة هلأ</h3>
+      <span class="count" id="peerCount"></span>
+    </div>
+    <div class="peer-grid" id="peerGrid"></div>
+
+    <div class="section-head">
+      <h3>غرف مذاكرة نشطة</h3>
+      <span class="count">3 غرف</span>
+    </div>
+    <div id="roomList"></div>
+  </main>
+
+  <aside>
+    <div class="side-card">
+      <div class="me-row">
+        <div id="meAvatar"></div>
+        <div class="me-info">
+          <div class="name">سامر خالد</div>
+          <div class="sub">هندسة برمجيات — سنة ثالثة</div>
+        </div>
+      </div>
+      <div class="progress-item">
+        <div class="progress-item-top"><span>ساعات المذاكرة هالأسبوع</span><span class="mono">6.5 / 10</span></div>
+        <div class="progress-track"><div class="progress-fill" style="width:65%"></div></div>
+      </div>
+      <div class="progress-item">
+        <div class="progress-item-top"><span>مهام منجزة</span><span class="mono">1 / 3</span></div>
+        <div class="progress-track"><div class="progress-fill" style="width:33%"></div></div>
+      </div>
+      <a href="profile.html" class="btn btn-secondary btn-block btn-sm">عرض الملف الشخصي</a>
+    </div>
+
+    <div class="side-card">
+      <h4>مهامك اليوم</h4>
+      <div id="taskList"></div>
+    </div>
+
+    <div class="side-card" style="background:var(--accent-soft); border-color: transparent;">
+      <h4 style="color:var(--accent-text)">💡 نصيحة اليوم</h4>
+      <p style="font-size:0.86rem; color: var(--text-primary);">جرب تقنية بومودورو: 25 دقيقة تركيز، 5 دقائق راحة. بتزيد تركيزك بشكل ملحوظ بالمذاكرة الجماعية.</p>
+    </div>
+  </aside>
+</div>
+
+<!-- Create Room Modal -->
+<div class="modal-overlay" id="createRoomModal">
+  <div class="modal-box">
+    <div class="modal-head">
+      <h3>إنشاء غرفة مذاكرة</h3>
+      <button class="modal-close" id="closeModal">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <form id="createRoomForm">
+      <div class="field">
+        <label for="roomName">اسم الغرفة</label>
+        <input type="text" id="roomName" placeholder="مثال: مراجعة سريعة قبل الكويز">
+        <span class="error-text">رجاءً أدخل اسم للغرفة</span>
+      </div>
+      <div class="field">
+        <label for="roomSubject">المادة</label>
+        <select id="roomSubject"></select>
+      </div>
+      <div class="field">
+        <label for="roomCapacity">عدد الأعضاء الأقصى</label>
+        <select id="roomCapacity">
+          <option>2</option><option>3</option><option selected>4</option><option>6</option><option>8</option>
+        </select>
+      </div>
+      <button type="submit" class="btn btn-primary btn-block">إنشاء والانضمام</button>
+    </form>
+  </div>
+</div>
+
+<script src="js/core.js"></script>
+<script>
+  let activeFilter = 'all';
+
+  function renderFilters() {
+    const row = document.getElementById('filterRow');
+    const chips = [{ id: 'all', name: 'الكل', icon: '◎' }, ...SB.subjects];
+    row.innerHTML = chips.map(s => `
+      <button class="filter-chip ${activeFilter === s.id ? 'active' : ''}" data-id="${s.id}">
+        ${s.icon} ${s.name}
+      </button>
+    `).join('');
+    row.querySelectorAll('.filter-chip').forEach(btn => {
+      btn.addEventListener('click', () => {
+        activeFilter = btn.dataset.id;
+        renderFilters();
+        renderPeers();
+      });
+    });
+  }
+
+  function renderPeers() {
+    const grid = document.getElementById('peerGrid');
+    const filtered = activeFilter === 'all' ? SB.peers : SB.peers.filter(p => p.subject === activeFilter);
+    document.getElementById('peerCount').textContent = filtered.length + ' طالب';
+
+    if (filtered.length === 0) {
+      grid.innerHTML = `<div class="card" style="grid-column:1/-1; padding:40px; text-align:center;">
+        <p>ما في حد متاح هلأ لهذه المادة. جرب تأسس غرفة وادعِ زملاءك!</p>
+      </div>`;
+      return;
+    }
+
+    grid.innerHTML = filtered.map(p => {
+      const subj = subjectById(p.subject);
+      const statusLabel = p.status === 'online' ? 'متاح الآن' : 'يذاكر هلأ';
+      return `
+        <div class="card card-hover peer-card">
+          <div class="peer-card-top">
+            ${initialsAvatar(p.initials, p.color, 42)}
+            <div>
+              <div class="peer-card-name">${p.name}</div>
+              <div class="peer-card-major">${subj.icon} ${subj.name}</div>
+            </div>
+          </div>
+          <div class="peer-card-note">${p.note}</div>
+          <div class="peer-card-foot">
+            <span class="badge ${p.status === 'online' ? 'badge-success' : 'badge-neutral'}">
+              <span class="dot ${p.status === 'online' ? 'dot-success' : ''}" style="${p.status !== 'online' ? 'background:var(--text-tertiary)' : ''}"></span>
+              ${statusLabel}
+            </span>
+            <button class="btn btn-secondary btn-sm" onclick="window.location.href='room.html'">دعوة للمذاكرة</button>
+          </div>
+        </div>`;
+    }).join('');
+  }
+
+  function renderRooms() {
+    const list = document.getElementById('roomList');
+    list.innerHTML = SB.rooms.map(r => {
+      const subj = subjectById(r.subject);
+      const pct = Math.round((r.members / r.capacity) * 100);
+      const full = r.members >= r.capacity;
+      return `
+        <div class="card card-hover room-row">
+          <div class="room-icon" style="background:${subj.color}22; color:${subj.color}">${subj.icon}</div>
+          <div class="room-info">
+            <h4>${r.name}</h4>
+            <div class="room-meta">
+              <span>${subj.name}</span>
+              <span class="room-capacity">
+                <span class="capacity-bar"><span class="capacity-fill" style="width:${pct}%"></span></span>
+                ${r.members}/${r.capacity}
+              </span>
+            </div>
+          </div>
+          <button class="btn ${full ? 'btn-secondary' : 'btn-primary'} btn-sm" ${full ? 'disabled style="opacity:.5;cursor:not-allowed"' : ''} onclick="window.location.href='room.html'">
+            ${full ? 'مكتملة' : 'انضم'}
+          </button>
+        </div>`;
+    }).join('');
+  }
+
+  function renderTasks() {
+    const list = document.getElementById('taskList');
+    if (SB.myTasks.length === 0) {
+      list.innerHTML = `<p style="font-size:0.85rem;">لا توجد مهام بعد. أضف مهامك من غرفة المذاكرة.</p>`;
+      return;
+    }
+    list.innerHTML = SB.myTasks.map(t => `
+      <div class="quick-task ${t.done ? 'completed' : ''}" data-id="${t.id}">
+        <span class="mini-check ${t.done ? 'done' : ''}">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>
+        </span>
+        <span class="txt">${t.text}</span>
+      </div>
+    `).join('');
+    list.querySelectorAll('.quick-task').forEach(el => {
+      el.addEventListener('click', () => {
+        const task = SB.myTasks.find(t => t.id === el.dataset.id);
+        task.done = !task.done;
+        renderTasks();
+      });
+    });
+  }
+
+  document.addEventListener('DOMContentLoaded', () => {
+    document.getElementById('navAvatar').innerHTML = initialsAvatar(SB.currentUser.initials, SB.currentUser.color, 36);
+    document.getElementById('meAvatar').innerHTML = initialsAvatar(SB.currentUser.initials, SB.currentUser.color, 46);
+    document.getElementById('roomSubject').innerHTML = SB.subjects.map(s => `<option value="${s.id}">${s.icon} ${s.name}</option>`).join('');
+
+    renderFilters();
+    renderPeers();
+    renderRooms();
+    renderTasks();
+
+    // Modal
+    const modal = document.getElementById('createRoomModal');
+    document.getElementById('openCreateRoom').addEventListener('click', () => modal.classList.add('show'));
+    document.getElementById('closeModal').addEventListener('click', () => modal.classList.remove('show'));
+    modal.addEventListener('click', (e) => { if (e.target === modal) modal.classList.remove('show'); });
+
+    document.getElementById('createRoomForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const nameInput = document.getElementById('roomName');
+      const nameField = nameInput.closest('.field');
+      if (!nameInput.value.trim()) {
+        nameField.classList.add('has-error');
+        return;
+      }
+      nameField.classList.remove('has-error');
+      const subjId = document.getElementById('roomSubject').value;
+      const capacity = parseInt(document.getElementById('roomCapacity').value);
+      SB.rooms.unshift({ id: 'r' + Date.now(), name: nameInput.value.trim(), subject: subjId, members: 1, capacity });
+      modal.classList.remove('show');
+      renderRooms();
+      showToast('تم إنشاء الغرفة بنجاح');
+      nameInput.value = '';
+    });
+  });
+</script>
+</body>
+</html>

@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>StudyBuddy — رفيقك بالمذاكرة الجماعية</title>
+<link rel="stylesheet" href="css/style.css">
+<style>
+  .hero {
+    position: relative;
+    padding: 64px 0 40px;
+    overflow: hidden;
+  }
+  .hero-grid {
+    display: grid;
+    grid-template-columns: 1.1fr 0.9fr;
+    gap: 56px;
+    align-items: center;
+  }
+  .hero-copy h1 { margin-bottom: 22px; }
+  .hero-copy h1 span { color: var(--accent-text); }
+  .hero-copy p { font-size: 1.08rem; max-width: 46ch; margin-bottom: 32px; }
+  .hero-actions { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 36px; }
+  .hero-stats { display: flex; gap: 28px; flex-wrap: wrap; }
+  .hero-stat .num { font-family: var(--font-mono); font-size: 1.5rem; font-weight: 700; color: var(--text-primary); }
+  .hero-stat .label { font-size: 0.8rem; color: var(--text-tertiary); }
+
+  /* Hero visual: live "who's studying now" preview card */
+  .hero-visual {
+    position: relative;
+    margin: 30px 40px 30px 10px;
+  }
+  .preview-card {
+    background: var(--bg-elevated);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 22px;
+    box-shadow: var(--shadow-lg);
+  }
+  .preview-card-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+  .preview-card-head h4 { font-size: 0.95rem; }
+  .preview-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 11px 8px;
+    border-radius: var(--radius-sm);
+    transition: background 0.2s ease;
+  }
+  .preview-row:hover { background: var(--bg-subtle); }
+  .preview-row .pname { font-size: 0.88rem; font-weight: 600; }
+  .preview-row .pnote { font-size: 0.76rem; color: var(--text-tertiary); }
+  .preview-row .ptag { margin-right: auto; }
+  .floating-badge {
+    position: absolute;
+    background: var(--bg-elevated);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    padding: 12px 16px;
+    box-shadow: var(--shadow-md);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    animation: float 4s ease-in-out infinite;
+  }
+  .floating-badge.b1 { top: -18px; right: -28px; animation-delay: 0s; }
+  .floating-badge.b2 { bottom: -22px; left: -20px; animation-delay: 1.2s; }
+  @keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+  .floating-badge .ftitle { font-size: 0.78rem; font-weight: 700; }
+  .floating-badge .fsub { font-size: 0.7rem; color: var(--text-tertiary); }
+  .floating-badge .ficon { width: 30px; height: 30px; border-radius: 9px; display: flex; align-items: center; justify-content: center; font-size: 1rem; }
+
+  /* How it works */
+  .steps-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1px;
+    background: var(--border);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+  }
+  .step-card { background: var(--bg-elevated); padding: 32px 28px; }
+  .step-num { font-family: var(--font-mono); font-size: 0.8rem; color: var(--accent-text); font-weight: 700; margin-bottom: 14px; }
+  .step-card h3 { margin-bottom: 10px; }
+  .step-card p { font-size: 0.92rem; }
+
+  /* Subjects strip */
+  .subjects-row { display: flex; gap: 12px; flex-wrap: wrap; }
+  .subject-chip {
+    display: flex; align-items: center; gap: 9px;
+    padding: 11px 18px;
+    border-radius: var(--radius-full);
+    border: 1px solid var(--border);
+    background: var(--bg-elevated);
+    font-size: 0.86rem;
+    font-weight: 600;
+  }
+  .subject-chip .ic { font-size: 1rem; }
+
+  /* Feature split */
+  .feature-split { display: grid; grid-template-columns: 1fr 1fr; gap: 64px; align-items: center; }
+  .feature-split.reverse .feature-visual { order: 2; }
+  .feature-tag { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+  .mini-pomodoro {
+    background: var(--bg-elevated);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 36px;
+    text-align: center;
+    box-shadow: var(--shadow-md);
+  }
+  .mini-timer { font-family: var(--font-mono); font-size: 3rem; font-weight: 700; margin: 14px 0; }
+  .mini-ring { width: 160px; height: 160px; margin: 0 auto; position: relative; }
+  .mini-task-list { text-align: right; margin-top: 22px; display: flex; flex-direction: column; gap: 9px; }
+  .mini-task { display: flex; align-items: center; gap: 10px; font-size: 0.85rem; padding: 9px 12px; background: var(--bg-subtle); border-radius: var(--radius-sm); }
+  .mini-check { width: 16px; height: 16px; border-radius: 5px; border: 1.5px solid var(--border-strong); flex-shrink: 0; }
+  .mini-check.done { background: var(--success); border-color: var(--success); }
+
+  /* CTA band */
+  .cta-band {
+    background: var(--accent);
+    border-radius: var(--radius-lg);
+    padding: 56px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  .cta-band h2, .cta-band p { color: #fff; }
+  .cta-band p { color: rgba(255,255,255,0.85); margin: 14px auto 28px; }
+  .cta-band .btn-secondary { background: #fff; border-color: #fff; color: var(--accent); }
+
+  @media (max-width: 900px) {
+    .hero-grid { grid-template-columns: 1fr; }
+    .hero-visual { order: -1; max-width: 420px; margin: 0 auto 20px; }
+    .steps-grid { grid-template-columns: 1fr; }
+    .feature-split, .feature-split.reverse { grid-template-columns: 1fr; }
+    .feature-split.reverse .feature-visual { order: 0; }
+    .cta-band { padding: 40px 24px; }
+  }
+</style>
+</head>
+<body>
+
+<nav class="navbar">
+  <div class="container navbar-inner">
+    <a href="index.html" class="brand">
+      <span class="brand-mark">S</span>
+      StudyBuddy
+    </a>
+    <div class="nav-links">
+      <a href="index.html" class="active">الرئيسية</a>
+      <a href="dashboard.html">المنصة</a>
+      <a href="room.html">غرفة المذاكرة</a>
+      <a href="profile.html">الملف الشخصي</a>
+    </div>
+    <div class="nav-right">
+      <button class="theme-toggle" aria-label="تبديل المظهر"></button>
+      <a href="login.html" class="btn btn-ghost">تسجيل دخول</a>
+      <a href="signup.html" class="btn btn-primary">ابدأ الآن</a>
+      <button class="menu-toggle" aria-label="القائمة"></button>
+    </div>
+  </div>
+</nav>
+
+<header class="hero">
+  <div class="container hero-grid">
+    <div class="hero-copy">
+      <div class="eyebrow">منصة طلابية لمذاكرة جماعية حقيقية</div>
+      <h1>لا تذاكر لحالك،<br>ذاكر مع <span>اللي فاضي هلأ</span></h1>
+      <p>StudyBuddy بتربطك لحظيًا بطلاب من جامعتك بنفس المادة، بنفس الوقت، وبتوفرلك غرفة مذاكرة مشتركة فيها تايمر وقائمة مهام — كل شي بمكان واحد.</p>
+      <div class="hero-actions">
+        <a href="signup.html" class="btn btn-primary">سجّل وابدأ المذاكرة</a>
+        <a href="dashboard.html" class="btn btn-secondary">جرّب المنصة</a>
+      </div>
+      <div class="hero-stats">
+        <div class="hero-stat"><div class="num">6</div><div class="label">مواد متاحة الآن</div></div>
+        <div class="hero-stat"><div class="num">8</div><div class="label">طلاب متصلين</div></div>
+        <div class="hero-stat"><div class="num">3</div><div class="label">غرف مذاكرة نشطة</div></div>
+      </div>
+    </div>
+
+    <div class="hero-visual">
+      <div class="preview-card">
+        <div class="preview-card-head">
+          <h4>فاضيين للمذاكرة هلأ</h4>
+          <span class="badge badge-success"><span class="dot dot-success"></span> 8 متصل</span>
+        </div>
+        <div id="heroPeerList"></div>
+      </div>
+      <div class="floating-badge b1">
+        <div class="ficon" style="background:var(--success-soft)">⏱</div>
+        <div><div class="ftitle">جلسة نشطة</div><div class="fsub">25:00 بومودورو</div></div>
+      </div>
+      <div class="floating-badge b2">
+        <div class="ficon" style="background:var(--accent-soft)">✓</div>
+        <div><div class="ftitle">3 مهام اليوم</div><div class="fsub">إنجاز 67%</div></div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<section class="section-sm">
+  <div class="container">
+    <div class="eyebrow" style="justify-content:center">المواد المتوفرة</div>
+    <h2 style="text-align:center; margin-bottom: 28px;">اختر مادتك وابدأ تدور رفيق مذاكرة</h2>
+    <div class="subjects-row" id="subjectsRow" style="justify-content:center"></div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="eyebrow">كيف تشتغل المنصة</div>
+    <h2 style="margin-bottom: 36px; max-width: 20ch;">من فكرة "ما حدا يذاكر معي" لجلسة مذاكرة فعلية بثلاث خطوات</h2>
+    <div class="steps-grid">
+      <div class="step-card">
+        <div class="step-num">01</div>
+        <h3>اختر مادتك</h3>
+        <p>حدد المادة اللي بدك تذاكرها، وشوف فورًا مين من طلاب جامعتك فاضي ومتاح هلأ لنفس المادة.</p>
+      </div>
+      <div class="step-card">
+        <div class="step-num">02</div>
+        <h3>انضم لغرفة أو ابني وحدة</h3>
+        <p>انضم لغرفة مذاكرة موجودة، أو ابني غرفة جديدة وادعِ زملاءك للانضمام إليها مباشرة.</p>
+      </div>
+      <div class="step-card">
+        <div class="step-num">03</div>
+        <h3>ذاكروا مع بعض</h3>
+        <p>استخدموا تايمر البومودورو المشترك وقائمة المهام الجماعية، وتابعوا تقدمكم لحظة بلحظة.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container feature-split">
+    <div class="feature-copy">
+      <div class="eyebrow">⏱ غرفة المذاكرة</div>
+      <h2 style="margin-bottom: 16px;">تايمر بومودورو مشترك، يشتغل مع المجموعة كلها بنفس الوقت</h2>
+      <p style="margin-bottom: 20px;">ما في داعي كل واحد يحط تايمر لحاله. لما تنضم لغرفة، كل الأعضاء بيشتغلوا على نفس الجلسة، فبتحس فعليًا انك مش لحالك بالمذاكرة.</p>
+      <a href="room.html" class="btn btn-secondary">جرّب الغرفة</a>
+    </div>
+    <div class="feature-visual">
+      <div class="mini-pomodoro">
+        <div class="badge badge-accent">جلسة تركيز</div>
+        <div class="mini-timer">24:08</div>
+        <div class="mini-task-list">
+          <div class="mini-task"><span class="mini-check done"></span> مراجعة سلايدات المحاضرة 9</div>
+          <div class="mini-task"><span class="mini-check"></span> حل تمارين الفصل 6</div>
+          <div class="mini-task"><span class="mini-check"></span> تلخيص Hash Tables</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container feature-split reverse">
+    <div class="feature-copy">
+      <div class="eyebrow">⚡ مطابقة لحظية</div>
+      <h2 style="margin-bottom: 16px;">مش حسب جدول ثابت — حسب اللي فاضي هلأ فعليًا</h2>
+      <p style="margin-bottom: 20px;">كثير منصات بتعتمد على جدولة مسبقة بتضل حبر على ورق. عنا، بتشوف بشكل لحظي مين متاح الآن لنفس مادتك، وتقدر تبدأ خلال دقايق.</p>
+      <a href="dashboard.html" class="btn btn-secondary">شوف من متاح الآن</a>
+    </div>
+    <div class="feature-visual">
+      <div class="preview-card">
+        <div class="preview-card-head">
+          <h4>خوارزميات وبنى بيانات</h4>
+          <span class="badge badge-neutral">3 طلاب</span>
+        </div>
+        <div id="featurePeerList"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="cta-band">
+      <h2>جاهز تلاقي رفيق المذاكرة المناسب؟</h2>
+      <p style="max-width: 50ch; margin-left:auto; margin-right:auto;">انضم الآن مجانًا وابدأ تذاكر مع طلاب من جامعتك بنفس لحظتك.</p>
+      <a href="signup.html" class="btn btn-secondary">إنشاء حساب مجاني</a>
+    </div>
+  </div>
+</section>
+
+<footer class="footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div class="footer-col">
+        <h4 style="display:flex;align-items:center;gap:8px;"><span class="brand-mark" style="width:26px;height:26px;font-size:0.8rem;">S</span> StudyBuddy</h4>
+        <p style="max-width: 30ch;">منصة طلابية تربط طلاب الجامعة لمذاكرة جماعية لحظية وفعالة.</p>
+      </div>
+      <div class="footer-col">
+        <h4>المنصة</h4>
+        <a href="dashboard.html">المواد المتاحة</a>
+        <a href="room.html">غرف المذاكرة</a>
+        <a href="profile.html">الملف الشخصي</a>
+      </div>
+      <div class="footer-col">
+        <h4>الحساب</h4>
+        <a href="login.html">تسجيل دخول</a>
+        <a href="signup.html">إنشاء حساب</a>
+      </div>
+      <div class="footer-col">
+        <h4>المسابقة</h4>
+        <p>مشروع لمسابقة WEBI</p>
+        <p>IEEE CIS — AAU Student Branch</p>
+      </div>
+    </div>
+    <hr class="divider">
+    <div class="footer-bottom" style="margin-top:24px;">
+      <span>© 2026 StudyBuddy — مشروع تجريبي لمسابقة WEBI</span>
+      <span>صُمم بـ 💙 لطلاب AAU</span>
+    </div>
+  </div>
+</footer>
+
+<script src="js/core.js"></script>
+<script>
+  function renderPeerList(targetId, peers) {
+    const el = document.getElementById(targetId);
+    el.innerHTML = peers.map(p => {
+      const subj = subjectById(p.subject);
+      const statusLabel = p.status === 'online' ? 'متاح' : 'يذاكر';
+      return `
+        <div class="preview-row">
+          ${initialsAvatar(p.initials, p.color, 36)}
+          <div>
+            <div class="pname">${p.name}</div>
+            <div class="pnote">${subj.icon} ${subj.name}</div>
+          </div>
+          <span class="badge ${p.status === 'online' ? 'badge-success' : 'badge-neutral'} ptag">
+            <span class="dot ${p.status === 'online' ? 'dot-success' : ''}" style="${p.status !== 'online' ? 'background:var(--text-tertiary)' : ''}"></span>
+            ${statusLabel}
+          </span>
+        </div>`;
+    }).join('');
+  }
+
+  document.addEventListener('DOMContentLoaded', () => {
+    renderPeerList('heroPeerList', SB.peers.slice(0, 4));
+    renderPeerList('featurePeerList', SB.peers.filter(p => p.subject === 'algo'));
+
+    document.getElementById('subjectsRow').innerHTML = SB.subjects.map(s => `
+      <a href="dashboard.html" class="subject-chip">
+        <span class="ic">${s.icon}</span> ${s.name}
+      </a>
+    `).join('');
+  });
+</script>
+</body>
+</html>

@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>غرفة المذاكرة — StudyBuddy</title>
+<link rel="stylesheet" href="css/style.css">
+<style>
+  .room-header {
+    padding: 24px 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .room-header-row { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 14px; }
+  .room-title-block { display: flex; align-items: center; gap: 14px; }
+  .room-title-icon {
+    width: 48px; height: 48px; border-radius: var(--radius-sm);
+    display: flex; align-items: center; justify-content: center; font-size: 1.4rem;
+    background: var(--accent-soft); color: var(--accent-text); flex-shrink: 0;
+  }
+  .room-title-block h2 { font-size: 1.3rem; }
+  .room-title-block .sub { font-size: 0.84rem; color: var(--text-tertiary); margin-top: 2px; }
+  .member-stack { display: flex; align-items: center; }
+  .member-stack .avatar { border: 2.5px solid var(--bg); margin-right: -10px; }
+
+  .room-layout {
+    display: grid;
+    grid-template-columns: 1fr 340px;
+    gap: 28px;
+    padding: 32px 0 80px;
+    align-items: start;
+  }
+
+  /* Pomodoro */
+  .pomodoro-card {
+    padding: 44px 32px;
+    text-align: center;
+    margin-bottom: 24px;
+  }
+  .pomo-mode-row { display: flex; justify-content: center; gap: 8px; margin-bottom: 28px; }
+  .pomo-mode-btn {
+    padding: 8px 18px; border-radius: var(--radius-full); font-size: 0.82rem; font-weight: 600;
+    border: 1px solid var(--border); color: var(--text-secondary);
+  }
+  .pomo-mode-btn.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+
+  .timer-ring-wrap { position: relative; width: 220px; height: 220px; margin: 0 auto 28px; }
+  .timer-ring-wrap svg { transform: rotate(-90deg); width: 100%; height: 100%; }
+  .ring-bg { fill: none; stroke: var(--bg-subtle); stroke-width: 10; }
+  .ring-progress { fill: none; stroke: var(--accent); stroke-width: 10; stroke-linecap: round; transition: stroke-dashoffset 1s linear; }
+  .timer-display {
+    position: absolute; inset: 0; display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+  }
+  .timer-time { font-family: var(--font-mono); font-size: 2.6rem; font-weight: 700; letter-spacing: -0.02em; }
+  .timer-label { font-size: 0.78rem; color: var(--text-tertiary); margin-top: 4px; }
+
+  .pomo-controls { display: flex; gap: 10px; justify-content: center; }
+  .pomo-controls .btn { min-width: 110px; }
+
+  .pomo-meta { display: flex; justify-content: center; gap: 28px; margin-top: 28px; padding-top: 24px; border-top: 1px solid var(--border); }
+  .pomo-meta-item .num { font-family: var(--font-mono); font-size: 1.2rem; font-weight: 700; }
+  .pomo-meta-item .lbl { font-size: 0.76rem; color: var(--text-tertiary); }
+
+  /* Shared task list */
+  .task-card { padding: 24px; }
+  .task-card-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+  .add-task-row { display: flex; gap: 8px; margin-bottom: 16px; }
+  .add-task-row input { flex: 1; }
+  .task-item {
+    display: flex; align-items: center; gap: 12px; padding: 13px 10px;
+    border-radius: var(--radius-sm); transition: background 0.2s ease;
+  }
+  .task-item:hover { background: var(--bg-subtle); }
+  .task-check {
+    width: 20px; height: 20px; border-radius: 6px; border: 1.5px solid var(--border-strong);
+    flex-shrink: 0; cursor: pointer; display: flex; align-items: center; justify-content: center;
+    transition: all 0.15s ease;
+  }
+  .task-check.done { background: var(--success); border-color: var(--success); }
+  .task-check svg { width: 12px; height: 12px; color: #fff; opacity: 0; }
+  .task-check.done svg { opacity: 1; }
+  .task-item .txt { flex: 1; font-size: 0.9rem; transition: color 0.2s ease; }
+  .task-item.completed .txt { color: var(--text-tertiary); text-decoration: line-through; }
+  .task-item .owner { font-size: 0.74rem; color: var(--text-tertiary); flex-shrink: 0; }
+  .task-remove { width: 26px; height: 26px; border-radius: 50%; display: flex; align-items: center; justify-content: center; opacity: 0; transition: opacity 0.15s ease; flex-shrink: 0; }
+  .task-item:hover .task-remove { opacity: 1; }
+  .task-remove:hover { background: var(--danger-soft); color: var(--danger); }
+  .task-empty { text-align: center; padding: 30px 10px; color: var(--text-tertiary); font-size: 0.88rem; }
+
+  /* Sidebar members */
+  .side-card { padding: 22px; margin-bottom: 20px; }
+  .side-card h4 { font-size: 0.95rem; margin-bottom: 14px; }
+  .member-item { display: flex; align-items: center; gap: 11px; padding: 9px 0; }
+  .member-item .mname { font-size: 0.88rem; font-weight: 600; }
+  .member-item .mstatus { font-size: 0.76rem; color: var(--text-tertiary); display: flex; align-items: center; gap: 5px; }
+
+  .chat-box { display: flex; flex-direction: column; height: 280px; }
+  .chat-messages { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; padding-bottom: 10px; }
+  .chat-msg { font-size: 0.84rem; max-width: 88%; }
+  .chat-msg .who { font-size: 0.72rem; color: var(--text-tertiary); margin-bottom: 2px; }
+  .chat-msg .bubble { background: var(--bg-subtle); padding: 8px 12px; border-radius: 12px 12px 12px 4px; }
+  .chat-msg.me { align-self: flex-start; margin-right: 0; }
+  .chat-msg.me .bubble { background: var(--accent-soft); color: var(--text-primary); }
+  .chat-input-row { display: flex; gap: 8px; margin-top: 8px; }
+  .chat-input-row input { flex: 1; padding: 9px 14px; font-size: 0.85rem; }
+
+  @media (max-width: 980px) {
+    .room-layout { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<nav class="navbar">
+  <div class="container navbar-inner">
+    <a href="index.html" class="brand">
+      <span class="brand-mark">S</span>
+      StudyBuddy
+    </a>
+    <div class="nav-links">
+      <a href="index.html">الرئيسية</a>
+      <a href="dashboard.html">المنصة</a>
+      <a href="room.html" class="active">غرفة المذاكرة</a>
+      <a href="profile.html">الملف الشخصي</a>
+    </div>
+    <div class="nav-right">
+      <button class="theme-toggle" aria-label="تبديل المظهر"></button>
+      <a href="profile.html" id="navAvatar"></a>
+      <button class="menu-toggle" aria-label="القائمة"></button>
+    </div>
+  </div>
+</nav>
+
+<section class="room-header">
+  <div class="container room-header-row">
+    <div class="room-title-block">
+      <div class="room-title-icon">⌘</div>
+      <div>
+        <h2>غرفة خوارزميات — مراجعة شاملة</h2>
+        <div class="sub">خوارزميات وبنى بيانات · 4 أعضاء</div>
+      </div>
+    </div>
+    <div style="display:flex; align-items:center; gap:14px;">
+      <div class="member-stack" id="memberStack"></div>
+      <a href="dashboard.html" class="btn btn-secondary btn-sm">مغادرة الغرفة</a>
+    </div>
+  </div>
+</section>
+
+<div class="container room-layout">
+  <main>
+    <div class="card pomodoro-card">
+      <div class="pomo-mode-row">
+        <button class="pomo-mode-btn active" data-mins="25">تركيز 25</button>
+        <button class="pomo-mode-btn" data-mins="5">راحة قصيرة 5</button>
+        <button class="pomo-mode-btn" data-mins="15">راحة طويلة 15</button>
+      </div>
+
+      <div class="timer-ring-wrap">
+        <svg viewBox="0 0 220 220">
+          <circle class="ring-bg" cx="110" cy="110" r="98"></circle>
+          <circle class="ring-progress" id="ringProgress" cx="110" cy="110" r="98" stroke-dasharray="615.75" stroke-dashoffset="0"></circle>
+        </svg>
+        <div class="timer-display">
+          <div class="timer-time" id="timerTime">25:00</div>
+          <div class="timer-label" id="timerLabel">جلسة تركيز جماعية</div>
+        </div>
+      </div>
+
+      <div class="pomo-controls">
+        <button class="btn btn-primary" id="startPauseBtn">ابدأ الجلسة</button>
+        <button class="btn btn-secondary" id="resetBtn">إعادة ضبط</button>
+      </div>
+
+      <div class="pomo-meta">
+        <div class="pomo-meta-item"><div class="num" id="sessionsCount">2</div><div class="lbl">جلسات اليوم</div></div>
+        <div class="pomo-meta-item"><div class="num">4</div><div class="lbl">أعضاء بالغرفة</div></div>
+        <div class="pomo-meta-item"><div class="num" id="focusMinutes">50</div><div class="lbl">دقيقة تركيز</div></div>
+      </div>
+    </div>
+
+    <div class="card task-card">
+      <div class="task-card-head">
+        <h3>قائمة مهام الغرفة</h3>
+        <span class="badge badge-neutral" id="taskProgressBadge"></span>
+      </div>
+      <div class="add-task-row">
+        <input type="text" id="newTaskInput" placeholder="أضف مهمة جديدة... مثال: حل سؤال Dynamic Programming">
+        <button class="btn btn-primary btn-icon" id="addTaskBtn" aria-label="إضافة">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+        </button>
+      </div>
+      <div id="roomTaskList"></div>
+    </div>
+  </main>
+
+  <aside>
+    <div class="side-card">
+      <h4>أعضاء الغرفة</h4>
+      <div id="memberList"></div>
+    </div>
+
+    <div class="side-card">
+      <h4>محادثة سريعة</h4>
+      <div class="chat-box">
+        <div class="chat-messages" id="chatMessages"></div>
+        <div class="chat-input-row">
+          <input type="text" id="chatInput" placeholder="اكتب رسالة...">
+          <button class="btn btn-primary btn-icon" id="sendChatBtn" aria-label="إرسال">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z"/></svg>
+          </button>
+        </div>
+      </div>
+    </div>
+  </aside>
+</div>
+
+<script src="js/core.js"></script>
+<script>
+  // ---------- Room task data (separate from dashboard quick tasks) ----------
+  let roomTasks = [
+    { id: 'rt1', text: 'حل تمارين الفصل 6 — Dynamic Programming', done: false, owner: 'لين' },
+    { id: 'rt2', text: 'مراجعة سلايدات المحاضرة 9', done: true, owner: 'سامر' },
+    { id: 'rt3', text: 'تلخيص Hash Tables', done: false, owner: 'سامر' },
+    { id: 'rt4', text: 'حل أسئلة الامتحان السابق', done: false, owner: 'رهف' }
+  ];
+
+  function renderRoomTasks() {
+    const list = document.getElementById('roomTaskList');
+    const done = roomTasks.filter(t => t.done).length;
+    document.getElementById('taskProgressBadge').textContent = `${done} / ${roomTasks.length} مكتملة`;
+
+    if (roomTasks.length === 0) {
+      list.innerHTML = `<div class="task-empty">لا توجد مهام بعد. أضف أول مهمة للغرفة 👆</div>`;
+      return;
+    }
+
+    list.innerHTML = roomTasks.map(t => `
+      <div class="task-item ${t.done ? 'completed' : ''}" data-id="${t.id}">
+        <span class="task-check ${t.done ? 'done' : ''}">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>
+        </span>
+        <span class="txt">${t.text}</span>
+        <span class="owner">${t.owner}</span>
+        <button class="task-remove" data-remove="${t.id}">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+    `).join('');
+
+    list.querySelectorAll('.task-check').forEach(el => {
+      el.addEventListener('click', () => {
+        const id = el.closest('.task-item').dataset.id;
+        const t = roomTasks.find(x => x.id === id);
+        t.done = !t.done;
+        renderRoomTasks();
+      });
+    });
+    list.querySelectorAll('[data-remove]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        roomTasks = roomTasks.filter(t => t.id !== btn.dataset.remove);
+        renderRoomTasks();
+      });
+    });
+  }
+
+  document.getElementById('addTaskBtn').addEventListener('click', addTask);
+  document.getElementById('newTaskInput').addEventListener('keypress', (e) => { if (e.key === 'Enter') addTask(); });
+  function addTask() {
+    const input = document.getElementById('newTaskInput');
+    const val = input.value.trim();
+    if (!val) return;
+    roomTasks.push({ id: 'rt' + Date.now(), text: val, done: false, owner: 'سامر' });
+    input.value = '';
+    renderRoomTasks();
+  }
+
+  // ---------- Pomodoro Timer ----------
+  let totalSeconds = 25 * 60;
+  let remaining = totalSeconds;
+  let timerInterval = null;
+  let running = false;
+  const CIRC = 2 * Math.PI * 98;
+
+  const timeEl = document.getElementById('timerTime');
+  const ringEl = document.getElementById('ringProgress');
+  const startBtn = document.getElementById('startPauseBtn');
+
+  function formatTime(s) {
+    const m = Math.floor(s / 60).toString().padStart(2, '0');
+    const sec = (s % 60).toString().padStart(2, '0');
+    return `${m}:${sec}`;
+  }
+
+  function updateRing() {
+    const pct = remaining / totalSeconds;
+    ringEl.style.strokeDashoffset = CIRC * (1 - pct);
+  }
+
+  function tick() {
+    if (remaining <= 0) {
+      clearInterval(timerInterval);
+      running = false;
+      startBtn.textContent = 'ابدأ الجلسة';
+      showToast('انتهت الجلسة! خذ استراحة قصيرة');
+      document.getElementById('sessionsCount').textContent = (parseInt(document.getElementById('sessionsCount').textContent) + 1);
+      return;
+    }
+    remaining--;
+    timeEl.textContent = formatTime(remaining);
+    updateRing();
+  }
+
+  startBtn.addEventListener('click', () => {
+    running = !running;
+    if (running) {
+      startBtn.textContent = 'إيقاف مؤقت';
+      timerInterval = setInterval(tick, 1000);
+    } else {
+      startBtn.textContent = 'استكمال الجلسة';
+      clearInterval(timerInterval);
+    }
+  });
+
+  document.getElementById('resetBtn').addEventListener('click', () => {
+    clearInterval(timerInterval);
+    running = false;
+    remaining = totalSeconds;
+    timeEl.textContent = formatTime(remaining);
+    updateRing();
+    startBtn.textContent = 'ابدأ الجلسة';
+  });
+
+  document.querySelectorAll('.pomo-mode-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.pomo-mode-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      clearInterval(timerInterval);
+      running = false;
+      startBtn.textContent = 'ابدأ الجلسة';
+      const mins = parseInt(btn.dataset.mins);
+      totalSeconds = mins * 60;
+      remaining = totalSeconds;
+      timeEl.textContent = formatTime(remaining);
+      document.getElementById('timerLabel').textContent = mins === 25 ? 'جلسة تركيز جماعية' : 'وقت استراحة';
+      updateRing();
+    });
+  });
+
+  // ---------- Members ----------
+  const roomMembers = [
+    { name: 'سامر خالد (أنت)', initials: 'سخ', color: '#c4683f', status: 'يركز هلأ' },
+    { name: 'لين عودة', initials: 'لع', color: '#5b8a6b', status: 'يركز هلأ' },
+    { name: 'رهف الشريف', initials: 'رش', color: '#4a7ba6', status: 'استراحة' },
+    { name: 'عمر دودين', initials: 'عد', color: '#a35bb0', status: 'يركز هلأ' }
+  ];
+
+  function renderMembers() {
+    document.getElementById('memberStack').innerHTML = roomMembers.map(m => initialsAvatar(m.initials, m.color, 36)).join('');
+    document.getElementById('memberList').innerHTML = roomMembers.map(m => `
+      <div class="member-item">
+        ${initialsAvatar(m.initials, m.color, 36)}
+        <div>
+          <div class="mname">${m.name}</div>
+          <div class="mstatus"><span class="dot ${m.status === 'يركز هلأ' ? 'dot-success' : ''}" style="${m.status !== 'يركز هلأ' ? 'background:var(--text-tertiary)' : ''}"></span>${m.status}</div>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  // ---------- Chat ----------
+  let chatMsgs = [
+    { who: 'لين عودة', text: 'يلا نبدأ! 💪', me: false },
+    { who: 'سامر خالد', text: 'تمام، بادئين بسؤال الـ DP الأول', me: true },
+    { who: 'عمر دودين', text: 'أنا لسا أراجع، بلحقكم بعد شوي', me: false }
+  ];
+
+  function renderChat() {
+    const box = document.getElementById('chatMessages');
+    box.innerHTML = chatMsgs.map(m => `
+      <div class="chat-msg ${m.me ? 'me' : ''}">
+        <div class="who">${m.who}</div>
+        <div class="bubble">${m.text}</div>
+      </div>
+    `).join('');
+    box.scrollTop = box.scrollHeight;
+  }
+
+  function sendChat() {
+    const input = document.getElementById('chatInput');
+    const val = input.value.trim();
+    if (!val) return;
+    chatMsgs.push({ who: 'سامر خالد', text: val, me: true });
+    input.value = '';
+    renderChat();
+  }
+  document.getElementById('sendChatBtn').addEventListener('click', sendChat);
+  document.getElementById('chatInput').addEventListener('keypress', (e) => { if (e.key === 'Enter') sendChat(); });
+
+  document.addEventListener('DOMContentLoaded', () => {
+    document.getElementById('navAvatar').innerHTML = initialsAvatar(SB.currentUser.initials, SB.currentUser.color, 36);
+    renderRoomTasks();
+    renderMembers();
+    renderChat();
+    updateRing();
+  });
+</script>
+</body>
+</html>

@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>إنشاء حساب — StudyBuddy</title>
+<link rel="stylesheet" href="css/style.css">
+<style>
+  .auth-wrap {
+    min-height: calc(100dvh - 72px);
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+  .auth-side {
+    background: var(--bg-subtle);
+    padding: 60px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    position: relative;
+    overflow: hidden;
+  }
+  .auth-side::before {
+    content: '';
+    position: absolute;
+    width: 380px; height: 380px;
+    border-radius: 50%;
+    background: var(--accent-soft);
+    top: -120px; left: -120px;
+  }
+  .auth-side-content { position: relative; max-width: 420px; }
+  .side-steps { display: flex; flex-direction: column; gap: 18px; margin-top: 26px; }
+  .side-step { display: flex; gap: 14px; align-items: flex-start; }
+  .side-step-num {
+    width: 30px; height: 30px; border-radius: 50%;
+    background: var(--bg-elevated); border: 1px solid var(--border-strong);
+    display: flex; align-items: center; justify-content: center;
+    font-family: var(--font-mono); font-size: 0.8rem; font-weight: 700;
+    flex-shrink: 0;
+  }
+  .side-step h4 { font-size: 0.95rem; margin-bottom: 3px; }
+  .side-step p { font-size: 0.82rem; }
+
+  .auth-form-col { display: flex; align-items: center; justify-content: center; padding: 40px 24px; }
+  .auth-box { width: 100%; max-width: 400px; }
+  .auth-box .brand { margin-bottom: 30px; }
+  .auth-box h1 { font-size: 1.8rem; margin-bottom: 8px; }
+  .auth-box > p { margin-bottom: 28px; }
+  .auth-switch { text-align: center; margin-top: 22px; font-size: 0.9rem; color: var(--text-secondary); }
+  .auth-switch a { color: var(--accent-text); font-weight: 600; }
+  .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .checkbox-row { display: flex; align-items: flex-start; gap: 9px; margin: 4px 0 20px; font-size: 0.84rem; color: var(--text-secondary); line-height: 1.5; }
+  .checkbox-row input { width: 16px; height: 16px; margin-top: 2px; flex-shrink: 0; }
+  .checkbox-row a { color: var(--accent-text); font-weight: 600; }
+
+  .strength-bar { display: flex; gap: 4px; margin-top: 8px; }
+  .strength-bar span { height: 4px; flex: 1; border-radius: 2px; background: var(--border); transition: background 0.2s ease; }
+
+  .auth-side { order: 2; }
+  .auth-form-col { order: 1; }
+
+  @media (max-width: 860px) {
+    .auth-wrap { grid-template-columns: 1fr; }
+    .auth-side { display: none; }
+  }
+  @media (max-width: 480px) {
+    .field-row { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<nav class="navbar">
+  <div class="container navbar-inner">
+    <a href="index.html" class="brand">
+      <span class="brand-mark">S</span>
+      StudyBuddy
+    </a>
+    <div class="nav-right">
+      <button class="theme-toggle" aria-label="تبديل المظهر"></button>
+      <a href="index.html" class="btn btn-ghost">العودة للرئيسية</a>
+    </div>
+  </div>
+</nav>
+
+<div class="auth-wrap">
+  <div class="auth-side">
+    <div class="auth-side-content">
+      <div class="badge badge-accent" style="margin-bottom:18px;">انضم خلال دقيقة</div>
+      <h2 style="font-size:1.6rem; margin-bottom: 6px;">ابدأ تذاكر بطريقة مختلفة</h2>
+      <p>حساب واحد، وصول لكل المواد وغرف المذاكرة والطلاب الفاضيين هلأ.</p>
+      <div class="side-steps">
+        <div class="side-step">
+          <div class="side-step-num">1</div>
+          <div><h4>أنشئ حسابك</h4><p>ببريدك الجامعي بثواني، بدون تعقيد.</p></div>
+        </div>
+        <div class="side-step">
+          <div class="side-step-num">2</div>
+          <div><h4>اختر موادك</h4><p>حدد المواد اللي بتذاكرها هالفصل.</p></div>
+        </div>
+        <div class="side-step">
+          <div class="side-step-num">3</div>
+          <div><h4>لاقِ رفيق مذاكرة</h4><p>شوف مين فاضي هلأ وابدأ مباشرة.</p></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="auth-form-col">
+    <div class="auth-box">
+      <a href="index.html" class="brand">
+        <span class="brand-mark">S</span> StudyBuddy
+      </a>
+      <h1>أنشئ حسابك</h1>
+      <p>مجاني بالكامل لطلاب الجامعة.</p>
+
+      <form id="signupForm" novalidate>
+        <div class="field-row">
+          <div class="field" id="firstField">
+            <label for="first">الاسم الأول</label>
+            <input type="text" id="first" placeholder="سامر">
+            <span class="error-text">مطلوب</span>
+          </div>
+          <div class="field" id="lastField">
+            <label for="last">اسم العائلة</label>
+            <input type="text" id="last" placeholder="خالد">
+            <span class="error-text">مطلوب</span>
+          </div>
+        </div>
+
+        <div class="field" id="majorField">
+          <label for="major">التخصص</label>
+          <select id="major">
+            <option value="">اختر تخصصك</option>
+            <option>هندسة برمجيات</option>
+            <option>علوم حاسوب</option>
+            <option>هندسة حاسوب</option>
+            <option>نظم معلومات</option>
+            <option>أخرى</option>
+          </select>
+        </div>
+
+        <div class="field" id="signupEmailField">
+          <label for="signupEmail">البريد الجامعي</label>
+          <input type="email" id="signupEmail" placeholder="name@aau.edu.jo">
+          <span class="error-text">رجاءً أدخل بريد إلكتروني صحيح</span>
+        </div>
+
+        <div class="field" id="signupPassField">
+          <label for="signupPassword">كلمة المرور</label>
+          <input type="password" id="signupPassword" placeholder="••••••••">
+          <div class="strength-bar"><span></span><span></span><span></span><span></span></div>
+          <span class="hint" id="strengthHint">استخدم 8 أحرف على الأقل</span>
+          <span class="error-text">كلمة المرور ضعيفة جدًا</span>
+        </div>
+
+        <div class="checkbox-row">
+          <input type="checkbox" id="terms">
+          <label for="terms">موافق على <a href="#">شروط الاستخدام</a> الخاصة بهذا العرض التجريبي</label>
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-block">إنشاء الحساب</button>
+      </form>
+
+      <div class="auth-switch">
+        عندك حساب؟ <a href="login.html">سجّل دخولك</a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="js/core.js"></script>
+<script>
+  const passInput = document.getElementById('signupPassword');
+  const bars = document.querySelectorAll('.strength-bar span');
+  passInput.addEventListener('input', () => {
+    const val = passInput.value;
+    let score = 0;
+    if (val.length >= 6) score++;
+    if (val.length >= 10) score++;
+    if (/[A-Z]/.test(val) && /[0-9]/.test(val)) score++;
+    if (/[^A-Za-z0-9]/.test(val)) score++;
+    const colors = ['var(--danger)', 'var(--danger)', 'var(--accent)', 'var(--success)', 'var(--success)'];
+    bars.forEach((b, i) => { b.style.background = i < score ? colors[score] : 'var(--border)'; });
+    const hint = document.getElementById('strengthHint');
+    const labels = ['استخدم 8 أحرف على الأقل', 'ضعيفة', 'متوسطة', 'جيدة', 'قوية'];
+    hint.textContent = val.length === 0 ? 'استخدم 8 أحرف على الأقل' : labels[score];
+  });
+
+  const form = document.getElementById('signupForm');
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    let valid = true;
+    const checks = [
+      ['first', 'firstField', v => v.trim().length > 0],
+      ['last', 'lastField', v => v.trim().length > 0],
+      ['signupEmail', 'signupEmailField', v => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)],
+      ['signupPassword', 'signupPassField', v => v.length >= 6],
+    ];
+    checks.forEach(([inputId, fieldId, fn]) => {
+      const val = document.getElementById(inputId).value;
+      const ok = fn(val);
+      document.getElementById(fieldId).classList.toggle('has-error', !ok);
+      if (!ok) valid = false;
+    });
+
+    const majorVal = document.getElementById('major').value;
+    document.getElementById('majorField').classList.toggle('has-error', !majorVal);
+    if (!majorVal) valid = false;
+
+    if (!document.getElementById('terms').checked) {
+      valid = false;
+      showToast('رجاءً وافق على شروط الاستخدام');
+    }
+
+    if (!valid) return;
+
+    const btn = form.querySelector('button[type="submit"]');
+    btn.textContent = 'جاري الإنشاء...';
+    btn.disabled = true;
+    setTimeout(() => { window.location.href = 'dashboard.html'; }, 700);
+  });
+</script>
+</body>
+</html>
